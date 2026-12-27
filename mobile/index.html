@@ -1,0 +1,1971 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d9488" />
+    <title>NaviSight — Asisten Navigasi</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <style>
+      :root {
+        --bg: #f4f7f5;
+        --panel: #ffffff;
+        --panel2: #eef4f1;
+        --accent: #0d9488;
+        --accent-dark: #0f766e;
+        --accent-soft: #ccfbf1;
+        --text: #111827;
+        --muted: #4b5563;
+        --green: #059669;
+        --red: #e11d48;
+        --line: #dbe5df;
+        --shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, #f4f7f5 0%, #eaf2ee 60%, #f4f7f5 100%);
+        color: var(--text);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding-bottom: 105px;
+      }
+      .app {
+        max-width: 560px;
+        margin: auto;
+        padding: 20px 16px 30px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 6px 2px 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #14b8a6, #0f766e);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        font-size: 28px;
+        box-shadow: 0 8px 20px rgba(13, 148, 136, 0.25);
+      }
+      .brand h1 {
+        font-size: 26px;
+        margin: 0;
+        letter-spacing: -0.8px;
+        color: #0f172a;
+      }
+      .brand h1 span {
+        color: var(--accent);
+      }
+      .brand p {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 3px 0 0;
+        font-weight: 500;
+      }
+      .online {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: 9px 13px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        box-shadow: var(--shadow);
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--green);
+        margin-right: 6px;
+      }
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .status-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 13px 6px;
+        text-align: center;
+        min-width: 0;
+        box-shadow: var(--shadow);
+      }
+      .status-card .ico {
+        font-size: 22px;
+        color: var(--accent);
+      }
+      .status-card b {
+        display: block;
+        font-size: 12px;
+        margin-top: 6px;
+        color: var(--text);
+      }
+      .status-card span {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--green);
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+      }
+      .section {
+        margin-top: 22px;
+        scroll-margin-top: 15px;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .section h2 {
+        font-size: 17px;
+        margin: 0;
+        color: #0f172a;
+      }
+      .sub {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin: 5px 0 12px;
+      }
+      .camera {
+        position: relative;
+        aspect-ratio: 4/3;
+        background: #182026;
+        border: 2px solid var(--line);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .camera video,
+      .camera canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .camera canvas {
+        pointer-events: none;
+      }
+      .camera-placeholder {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        color: #d1d5db;
+        gap: 8px;
+        font-size: 12px;
+      }
+      .camera-placeholder b {
+        color: #ffffff;
+        font-size: 14px;
+      }
+      .live-pill,
+      .count-pill {
+        position: absolute;
+        z-index: 2;
+        background: rgba(255, 255, 255, 0.92);
+        color: #111827;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        backdrop-filter: blur(8px);
+      }
+      .live-pill {
+        top: 10px;
+        left: 10px;
+      }
+      .count-pill {
+        bottom: 10px;
+        left: 10px;
+      }
+      .small-btn {
+        background: var(--panel2);
+        border: 1px solid #c7d8cf;
+        color: var(--accent-dark);
+        padding: 10px 13px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.12s ease, background 0.15s ease;
+      }
+      .small-btn:active {
+        transform: scale(0.98);
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+        margin-top: 10px;
+      }
+      .metric {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 11px 6px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .metric b {
+        display: block;
+        font-size: 16px;
+        color: var(--text);
+      }
+      .metric span {
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .voice-card {
+        margin-top: 20px;
+        border: 2px solid #99f6e4;
+        border-radius: 26px;
+        background: linear-gradient(160deg, #ffffff 0%, #f0fdfa 100%);
+        padding: 20px 16px 18px;
+        text-align: center;
+        box-shadow: 0 10px 28px rgba(13, 148, 136, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+      .voice-card:before,
+      .voice-card:after {
+        content: "〰";
+        position: absolute;
+        color: rgba(13, 148, 136, 0.12);
+        font-size: 75px;
+        top: 55px;
+      }
+      .voice-card:before {
+        left: -15px;
+      }
+      .voice-card:after {
+        right: -15px;
+      }
+      .voice-card h2 {
+        font-size: 18px;
+        margin: 2px 0 15px;
+        color: #0f172a;
+      }
+      .mic-button {
+        position: relative;
+        z-index: 1;
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        border: 5px solid #5eead4;
+        background: linear-gradient(145deg, #14b8a6, #0f766e);
+        color: #ffffff;
+        font-size: 44px;
+        box-shadow:
+          0 0 0 8px rgba(20, 184, 166, 0.14),
+          0 10px 24px rgba(13, 148, 136, 0.35);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        cursor: pointer;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+        animation: micIdlePulse 2.8s ease-in-out infinite;
+      }
+      .mic-button:active {
+        transform: scale(0.95);
+      }
+      .mic-button.listening {
+        background: linear-gradient(145deg, #fb7185, #e11d48);
+        border-color: #fda4af;
+        box-shadow:
+          0 0 0 9px rgba(225, 29, 72, 0.16),
+          0 10px 26px rgba(225, 29, 72, 0.35);
+        transform: scale(1.06);
+        animation: micListeningPulse 1.1s ease-in-out infinite;
+      }
+      .mic-button:disabled {
+        opacity: 0.5;
+      }
+      .mic-title {
+        font-size: 15px;
+        font-weight: 750;
+        margin: 14px 0 4px;
+        color: #0f172a;
+      }
+      .mic-description {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+        min-height: 18px;
+      }
+      .example {
+        display: inline-block;
+        background: var(--accent-soft);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent-dark);
+        margin-top: 10px;
+      }
+      .fallback-row {
+        display: flex;
+        gap: 8px;
+        margin: 14px auto 0;
+        max-width: 380px;
+      }
+      .fallback-row input {
+        min-width: 0;
+        flex: 1;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 11px;
+        padding: 10px 12px;
+        color: var(--text);
+        font-size: 12px;
+        outline: none;
+      }
+      .fallback-row input:focus {
+        border-color: var(--accent);
+      }
+      .fallback-row button {
+        background: var(--accent);
+        border: 0;
+        border-radius: 11px;
+        padding: 0 14px;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .section-panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 15px;
+        box-shadow: var(--shadow);
+      }
+      .object-list {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .object-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 2px;
+        border-bottom: 1px solid #eef2f0;
+      }
+      .object-row:last-child {
+        border: 0;
+      }
+      .object-row strong {
+        color: var(--text);
+      }
+      .tag {
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .search-row {
+        display: flex;
+        gap: 8px;
+      }
+      .search-row input {
+        flex: 1;
+        min-width: 0;
+        background: #f8faf9;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        color: var(--text);
+        padding: 12px;
+        font-size: 13px;
+        outline: none;
+      }
+      .search-row input:focus {
+        border-color: var(--accent);
+        background: #ffffff;
+      }
+      .primary {
+        background: var(--accent);
+        color: #ffffff;
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .result {
+        width: 100%;
+        text-align: left;
+        background: #f8faf9;
+        border: 1px solid var(--line);
+        color: var(--text);
+        padding: 11px 12px;
+        border-radius: 12px;
+        margin-top: 8px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .result:active {
+        background: var(--accent-soft);
+      }
+      #map {
+        height: min(52vh, 430px);
+        min-height: 300px;
+        background: #e5ece8;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        margin-top: 12px;
+        z-index: 1;
+        overflow: hidden;
+      }
+      .map-controls {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .map-controls button { flex: 1; }
+      .nav-user-marker {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        transform-origin: center;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+      }
+      .nav-user-marker .arrow {
+        width: 0;
+        height: 0;
+        border-left: 10px solid transparent;
+        border-right: 10px solid transparent;
+        border-bottom: 25px solid #0d9488;
+        filter: drop-shadow(0 0 2px white);
+      }
+      .route-info {
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--muted);
+        white-space: pre-line;
+        margin-top: 10px;
+      }
+      .action-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 9px;
+      }
+      .action {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        color: var(--text);
+        padding: 13px 4px;
+        display: grid;
+        justify-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 600;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+      }
+      .action .ico {
+        font-size: 24px;
+        color: var(--accent);
+      }
+      .sos {
+        width: 100%;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        color: #be123c;
+        border-radius: 14px;
+        padding: 14px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      .notice {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        border-radius: 14px;
+        padding: 12px;
+        font-size: 11px;
+        line-height: 1.5;
+        margin-top: 16px;
+      }
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.94);
+        border-top: 1px solid var(--line);
+        backdrop-filter: blur(16px);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 9px 7px calc(9px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.05);
+      }
+      .nav-btn {
+        border: 0;
+        background: none;
+        color: var(--muted);
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 5px;
+      }
+      .nav-btn .ico {
+        font-size: 20px;
+      }
+      .nav-btn.active {
+        color: var(--accent);
+      }
+      .nav-btn.active:after {
+        content: "";
+        height: 3px;
+        width: 60%;
+        background: var(--accent);
+        border-radius: 4px;
+        margin-top: 2px;
+      }
+      @keyframes fadeSlideUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes dotPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); }
+        60% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+      }
+      @keyframes micIdlePulse {
+        0%, 100% { box-shadow: 0 0 0 6px rgba(20, 184, 166, 0.14), 0 10px 24px rgba(13, 148, 136, 0.3); }
+        50% { box-shadow: 0 0 0 13px rgba(20, 184, 166, 0.06), 0 12px 28px rgba(13, 148, 136, 0.42); }
+      }
+      @keyframes micListeningPulse {
+        0%, 100% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0.25), 0 10px 26px rgba(225, 29, 72, 0.4); }
+        50% { box-shadow: 0 0 0 18px rgba(225, 29, 72, 0.05), 0 14px 32px rgba(225, 29, 72, 0.52); }
+      }
+      @keyframes floatWave {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+      header { animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .status-grid { animation: fadeSlideUp 0.45s 0.06s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .section { animation: fadeSlideUp 0.5s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .dot { animation: dotPulse 2s ease-out infinite; }
+      .voice-card:before, .voice-card:after { animation: floatWave 4s ease-in-out infinite; }
+      .voice-card:after { animation-delay: 1.5s; }
+      .status-card, .metric, .action, .primary, .result, .sos {
+        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      }
+      .status-card:active, .action:active, .primary:active, .result:active, .sos:active {
+        transform: scale(0.97);
+      }
+      .object-row, .result, #navBanner {
+        animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .nav-btn {
+        transition: color 0.2s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .nav-btn:active { transform: scale(0.92); }
+      .nav-btn.active .ico { transform: translateY(-2px); transition: transform 0.2s ease; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      @media (min-width: 600px) {
+        .app {
+          padding-top: 28px;
+        }
+        .brand h1 {
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="brand">
+          <div class="logo">◉</div>
+          <div>
+            <h1>Navi<span>Sight</span></h1>
+            <p>Asisten Navigasi untuk Tunanetra</p>
+          </div>
+        </div>
+        <div class="online" id="serverStatus"><i class="dot"></i>Memeriksa</div>
+      </header>
+      <div class="status-grid">
+        <div class="status-card">
+          <div class="ico">▣</div>
+          <b>Kamera</b><span id="cameraStatus">Belum aktif</span>
+        </div>
+        <div class="status-card">
+          <div class="ico">●</div>
+          <b>GPS</b><span id="gpsStatus">Menunggu izin</span>
+        </div>
+        <div class="status-card">
+          <div class="ico">▰</div>
+          <b>Server</b><span id="aiStatus">Memeriksa</span>
+        </div>
+      </div>
+      <section class="section" id="homeSection">
+        <div class="section-head">
+          <h2>Deteksi Lingkungan</h2>
+          <button class="small-btn" id="cameraToggle">Aktifkan kamera</button>
+        </div>
+        <p class="sub">Kamera belakang iPhone · Pemrosesan AI di laptop</p>
+        <div class="camera">
+          <video id="cameraVideo" autoplay muted playsinline></video
+          ><canvas id="overlay"></canvas>
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <span style="font-size: 34px">📷</span><b>Kamera belum diaktifkan</b
+            ><span>Tekan Aktifkan kamera untuk memulai</span>
+          </div>
+          <div class="live-pill" id="livePill">● Siaga</div>
+          <div class="count-pill" id="countPill">◎ 0 objek</div>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <b id="objectCount">0</b><span>Objek terdeteksi</span>
+          </div>
+          <div class="metric">
+            <b id="processingTime">—</b><span>Waktu proses</span>
+          </div>
+          <div class="metric"><b id="fps">—</b><span>FPS deteksi</span></div>
+        </div>
+      </section>
+      <section class="voice-card" id="voiceSection">
+        <h2>Voice Navigator</h2>
+        <button
+          class="mic-button"
+          id="micButton"
+          aria-label="Tekan dan tahan untuk bicara"
+        >
+          🎙
+        </button>
+        <p class="mic-title" id="micTitle">Tekan dan tahan untuk bicara</p>
+        <p class="mic-description" id="micDescription">
+          Lepaskan tombol untuk menjalankan perintah
+        </p>
+        <div class="example">“Cari SPBU terdekat”</div>
+        <div class="fallback-row">
+          <input
+            id="commandInput"
+            type="text"
+            placeholder="Atau ketik perintah..."
+          /><button id="commandSend" type="button">Kirim</button>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-head">
+          <h2>Objek di Sekitar</h2>
+          <span class="tag" id="detectionStatus">Siaga</span>
+        </div>
+        <div class="section-panel object-list" id="objectList">
+          Belum ada objek terdeteksi.
+        </div>
+      </section>
+      <section class="section" id="navigationSection">
+        <h2>Navigasi Tujuan</h2>
+        <p class="sub">Cari tempat tujuan dan hitung rute pejalan kaki.</p>
+        <div class="section-panel">
+          <div class="search-row">
+            <input
+              id="destinationInput"
+              type="text"
+              placeholder="Masukkan nama tempat atau alamat"
+            /><button class="primary" id="searchButton">Cari</button>
+          </div>
+          <div id="searchResults"></div>
+          <div class="route-info" id="routeInfo">
+            Aktifkan GPS untuk menampilkan posisi Anda.
+          </div>
+          <button
+            class="small-btn"
+            id="gpsButton"
+            type="button"
+            style="width: 100%; margin: 10px 0"
+          >
+            Aktifkan / Perbarui GPS
+          </button>
+          <div
+            id="navBanner"
+            style="display:none; background:#0f766e; color:#fff; padding:12px 14px; border-radius:14px; margin-top:10px; box-shadow:0 4px 12px rgba(15,118,110,0.25);"
+          >
+            <div id="navStepText" style="font-weight:700; font-size:15px; line-height:1.35;">Ikuti rute</div>
+            <div id="navStepMeta" style="font-size:12px; opacity:0.9; margin-top:4px;"></div>
+          </div>
+          <div id="map" aria-label="Peta navigasi"></div>
+          <div class="map-controls">
+            <button class="small-btn" id="mapFollowButton" type="button" aria-pressed="true">Ikuti lokasi: aktif</button>
+            <button class="small-btn" id="mapCenterButton" type="button">Pusatkan lokasi</button>
+          </div>
+          <button
+            class="small-btn"
+            id="startRouteButton"
+            style="margin-top: 10px; width: 100%; display: none"
+          >
+            Mulai panduan suara</button
+          ><button
+            class="small-btn"
+            id="stopRouteButton"
+            style="margin-top: 8px; width: 100%; display: none"
+          >
+            Hentikan navigasi</button
+          ><button
+            class="primary"
+            id="openNativeMapsButton"
+            type="button"
+            style="margin-top: 8px; width: 100%;"
+          >
+            Buka di Google Maps (Navigasi HP)</button
+          >
+          </button>
+        </div>
+      </section>
+      <section class="section">
+        <h2>Akses Cepat</h2>
+        <p class="sub">Pilih fitur yang ingin digunakan.</p>
+        <div class="action-grid">
+          <button class="action" data-scroll="homeSection">
+            <span class="ico">⌖</span>Peta / Kamera</button
+          ><button class="action" data-scroll="navigationSection">
+            <span class="ico">⌁</span>Navigasi</button
+          ><button class="action" id="statusButton">
+            <span class="ico">ⓘ</span>Status</button
+          ><button class="action" id="sosQuick">
+            <span class="ico" style="color: #ff6879">SOS</span>Darurat
+          </button>
+        </div>
+      </section>
+      <section class="section">
+        <h2>Bantuan Darurat</h2>
+        <p class="sub">Bagikan lokasi terkini kepada kontak tepercaya.</p>
+        <button class="sos" id="sosButton">SOS — Bagikan Lokasi</button>
+      </section>
+      <div class="notice">
+        NaviSight adalah alat bantu informasi dan bukan pengganti tongkat putih,
+        anjing pemandu, atau pendamping. Jangan mengandalkan kamera atau GPS
+        untuk menyeberang jalan maupun menghindari bahaya.
+      </div>
+    </div>
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-scroll="homeSection">
+        <span class="ico">⌂</span>Beranda</button
+      ><button class="nav-btn" data-scroll="homeSection">
+        <span class="ico">◎</span>Deteksi</button
+      ><button class="nav-btn" data-scroll="navigationSection">
+        <span class="ico">◫</span>Navigasi</button
+      ><button class="nav-btn" id="helpButton">
+        <span class="ico">⚙</span>Bantuan
+      </button>
+    </nav>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      let cameraStream = null,
+        socket = null,
+        gpsLocation = null,
+        map = null,
+        userMarker = null,
+        userAccuracyCircle = null,
+        routeLayer = null,
+        destinationMarker = null,
+        selectedPlace = null,
+        recognition = null,
+        mediaRecorder = null,
+        mediaStream = null,
+        audioChunks = [],
+        audioMimeType = "";
+      let isDetecting = false,
+        isPTTHeld = false,
+        isListening = false,
+        isSpeaking = false,
+        isProcessingCommand = false,
+        releaseRequested = false,
+        frameTimer = null;
+      let pendingCommand = null,
+        frameInFlight = false,
+        lastResponseAt = 0,
+        responseIntervals = [],
+        alertTimes = new Map(),
+        routeData = null,
+        routeStepIndex = 0,
+        routeGuidanceActive = false,
+        watchId = null,
+        offRouteCount = 0,
+        rerouteInProgress = false,
+        lastRerouteAt = 0,
+        lastAcceptedGpsAt = 0,
+        lastBackendLocationAt = 0,
+        followUserOnMap = true,
+        lastGpsHeading = null;
+      let speechSupported = false,
+        serverOnline = false;
+      const wsURL = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
+      function status(id, text, color) {
+        $(id).textContent = text;
+        $(id).style.color = color;
+      }
+      function notify(text) {
+        $("micDescription").textContent = text;
+      }
+      async function readJsonResponse(response) {
+        const text = await response.text();
+        try {
+          return JSON.parse(text);
+        } catch {
+          throw Error(
+            response.ok
+              ? "Respons server bukan JSON yang valid."
+              : `Server error (HTTP ${response.status}). Pastikan backend menyala dan koneksi stabil.`,
+          );
+        }
+      }
+      let indonesianVoice = null;
+      function loadIndonesianVoice() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        const idVoices = voices.filter((v) => {
+          const lang = (v.lang || "").toLowerCase();
+          return lang === "id-id" || lang.startsWith("id-") || lang === "id";
+        });
+        indonesianVoice =
+          idVoices.find((v) => /natural|google|online|gadis|ardi|damayanti/i.test(v.name)) ||
+          idVoices[0] ||
+          null;
+      }
+      if ("speechSynthesis" in window) {
+        loadIndonesianVoice();
+        window.speechSynthesis.addEventListener("voiceschanged", loadIndonesianVoice);
+      }
+      function speak(message, priority = "normal") {
+        if (!("speechSynthesis" in window) || !message) return;
+        if (
+          priority === "alert" &&
+          (isPTTHeld || isListening || isProcessingCommand || isSpeaking)
+        )
+          return;
+        window.speechSynthesis.cancel();
+        isSpeaking = true;
+        const utterance = new SpeechSynthesisUtterance(message);
+        if (!indonesianVoice) loadIndonesianVoice();
+        if (indonesianVoice) utterance.voice = indonesianVoice;
+        utterance.lang = "id-ID";
+        utterance.rate = 1.0;
+        utterance.volume = 1;
+        utterance.onend = () => {
+          isSpeaking = false;
+        };
+        utterance.onerror = () => {
+          isSpeaking = false;
+        };
+        window.speechSynthesis.speak(utterance);
+      }
+      async function checkServer() {
+        try {
+          const r = await fetch("/health", { cache: "no-store" });
+          if (!r.ok) throw Error("HTTP " + r.status);
+          const d = await r.json();
+          serverOnline = d.status === "online";
+          $("serverStatus").innerHTML =
+            '<i class="dot"></i>' + (serverOnline ? "Online" : "Offline");
+          status(
+            "aiStatus",
+            d.detector_ready ? "YOLO siap" : "YOLO memuat",
+            d.detector_ready ? "#25d88a" : "#ffbd59",
+          );
+        } catch (e) {
+          serverOnline = false;
+          $("serverStatus").textContent = "● Offline";
+          status("aiStatus", "Tidak terhubung", "#ff586b");
+        }
+      }
+      function initMap() {
+        if (!window.L) {
+          $("map").textContent =
+            "Peta tidak dapat dimuat. Periksa koneksi internet.";
+          return;
+        }
+        map = L.map("map", { zoomControl: true, preferCanvas: true }).setView([-5.36, 105.31], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "© OpenStreetMap contributors",
+        }).addTo(map);
+        map.on("dragstart", () => {
+          if (followUserOnMap) setMapFollow(false);
+        });
+      }
+      function setMapFollow(enabled) {
+        followUserOnMap = Boolean(enabled);
+        const button = $("mapFollowButton");
+        if (button) {
+          button.textContent = `Ikuti lokasi: ${followUserOnMap ? "aktif" : "nonaktif"}`;
+          button.setAttribute("aria-pressed", String(followUserOnMap));
+        }
+        if (followUserOnMap && gpsLocation) centerOnUser(true);
+      }
+      function centerOnUser(zoomIn = false) {
+        if (!map || !gpsLocation) return;
+        const point = [gpsLocation.latitude, gpsLocation.longitude];
+        map.setView(point, zoomIn ? Math.max(map.getZoom(), 17) : map.getZoom(), { animate: true });
+      }
+      function updateMapLocation() {
+        if (!map || !gpsLocation) return;
+        const p = [gpsLocation.latitude, gpsLocation.longitude];
+        if (!userMarker) {
+          const icon = L.divIcon({
+            className: "",
+            html: '<div class="nav-user-marker"><div class="arrow"></div></div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+          });
+          userMarker = L.marker(p, { icon, zIndexOffset: 1000 }).addTo(map).bindPopup("Lokasi Anda");
+        } else {
+          userMarker.setLatLng(p);
+        }
+        if (Number.isFinite(lastGpsHeading)) {
+          const element = userMarker.getElement()?.querySelector(".nav-user-marker");
+          if (element) element.style.transform = `rotate(${lastGpsHeading}deg)`;
+        }
+        const radius = Math.max(5, Number(gpsLocation.accuracy) || 0);
+        if (!userAccuracyCircle) {
+          userAccuracyCircle = L.circle(p, { radius, color: "#168fff", weight: 1, opacity: 0.7, fillColor: "#168fff", fillOpacity: 0.12 }).addTo(map);
+        } else {
+          userAccuracyCircle.setLatLng(p);
+          userAccuracyCircle.setRadius(radius);
+        }
+        if (followUserOnMap) {
+          map.panTo(p, { animate: true, duration: 0.35 });
+        }
+      }
+      $("mapFollowButton").addEventListener("click", () => setMapFollow(!followUserOnMap));
+      $("mapCenterButton").addEventListener("click", () => {
+        if (!gpsLocation) { notify("Lokasi GPS belum tersedia."); return; }
+        setMapFollow(true);
+        centerOnUser(true);
+      });
+      function gpsErrorMessage(e) {
+        if (e.code === 1)
+          return "Izin lokasi ditolak. Izinkan Safari mengakses lokasi di Pengaturan iPhone.";
+        if (e.code === 2)
+          return "Posisi tidak tersedia. Aktifkan Layanan Lokasi dan coba di area terbuka.";
+        if (e.code === 3)
+          return "GPS timeout. Coba lagi di area dengan sinyal GPS lebih baik.";
+        return e.message || "GPS gagal diakses.";
+      }
+      async function sendLocationToBackend() {
+        if (!gpsLocation) return;
+        if (Date.now() - lastBackendLocationAt < 3000) return;
+        lastBackendLocationAt = Date.now();
+        try {
+          const r = await fetch("/api/location", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(gpsLocation),
+            cache: "no-store",
+          });
+          if (!r.ok) throw Error(`Backend HTTP ${r.status}`);
+        } catch (e) {
+          console.error("Gagal mengirim GPS ke backend:", e);
+          console.warn("Lokasi GPS tidak tersinkron ke backend; peta lokal tetap diperbarui.");
+        }
+      }
+      function startGPS() {
+        if (!window.isSecureContext) {
+          status("gpsStatus", "HTTPS diperlukan", "#ff586b");
+          notify("GPS memerlukan koneksi HTTPS yang dipercaya Safari.");
+          return;
+        }
+        if (!navigator.geolocation) {
+          status("gpsStatus", "Tidak didukung", "#ff586b");
+          notify("Safari tidak menyediakan Geolocation API.");
+          return;
+        }
+        status("gpsStatus", "Meminta izin…", "#ffbd59");
+        notify("Meminta lokasi dari iPhone…");
+        const options = {
+          enableHighAccuracy: true,
+          maximumAge: 1000,
+          timeout: 30000,
+        };
+        const acceptGPSPosition = (position) => {
+          const coords = position.coords;
+          const accuracy = Number(coords.accuracy);
+          if (!Number.isFinite(accuracy) || (accuracy > 100 && gpsLocation)) {
+            status("gpsStatus", "GPS lemah", "#ffbd59");
+            notify("Sinyal GPS belum cukup akurat. Tunggu di area yang lebih terbuka.");
+            return false;
+          }
+          const next = {
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            accuracy,
+            heading: Number.isFinite(coords.heading) ? coords.heading : null,
+            speed: Number.isFinite(coords.speed) ? coords.speed : null,
+            timestamp: position.timestamp || Date.now(),
+          };
+          const now = Date.now();
+          if (gpsLocation && lastAcceptedGpsAt) {
+            const moved = haversine(
+              [gpsLocation.longitude, gpsLocation.latitude],
+              [next.longitude, next.latitude],
+            );
+            const elapsedSeconds = Math.max(1, (now - lastAcceptedGpsAt) / 1000);
+            // Reject implausible GPS jumps; retain the last trusted fix.
+            if (moved / elapsedSeconds > 45 && accuracy > 25) {
+              console.warn("GPS outlier ignored", { moved, elapsedSeconds, accuracy });
+              return false;
+            }
+          }
+          gpsLocation = next;
+          lastGpsHeading = next.heading;
+          lastAcceptedGpsAt = now;
+          return true;
+        };
+        navigator.geolocation.getCurrentPosition(
+          async (p) => {
+            if (acceptGPSPosition(p)) {
+              status(
+                "gpsStatus",
+                `±${Math.round(gpsLocation.accuracy)} m`,
+                gpsLocation.accuracy <= 25 ? "#25d88a" : "#ffbd59",
+              );
+              updateMapLocation();
+              await sendLocationToBackend();
+            }
+            if (watchId === null) {
+              watchId = navigator.geolocation.watchPosition(
+                async (pos) => {
+                  if (!acceptGPSPosition(pos)) return;
+                  status(
+                    "gpsStatus",
+                    `±${Math.round(gpsLocation.accuracy)} m`,
+                    gpsLocation.accuracy <= 25 ? "#25d88a" : "#ffbd59",
+                  );
+                  updateMapLocation();
+                  await sendLocationToBackend();
+                  if (routeGuidanceActive) checkRouteProgress();
+                },
+                (err) => {
+                  status("gpsStatus", "GPS terputus", "#ff586b");
+                  notify(gpsErrorMessage(err));
+                  console.error("GPS watch error:", err);
+                },
+                options,
+              );
+            }
+          },
+          (err) => {
+            status("gpsStatus", "Gagal mendapatkan lokasi", "#ff586b");
+            notify(gpsErrorMessage(err));
+            $("routeInfo").textContent = gpsErrorMessage(err);
+            console.error("GPS initial error:", err);
+          },
+          options,
+        );
+      }
+      $("gpsButton").addEventListener("click", startGPS);
+      async function startCamera() {
+        if (cameraStream) return true;
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+          notify("Kamera membutuhkan Safari HTTPS dan izin kamera.");
+          return false;
+        }
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 640 },
+              height: { ideal: 480 },
+            },
+          });
+          const v = $("cameraVideo");
+          v.srcObject = cameraStream;
+          await v.play();
+          $("cameraPlaceholder").style.display = "none";
+          $("cameraToggle").textContent = "Matikan kamera";
+          status("cameraStatus", "Aktif", "#25d88a");
+          connectWebSocket();
+          return true;
+        } catch (e) {
+          console.error(e);
+          status("cameraStatus", "Izin gagal", "#ff586b");
+          notify("Kamera tidak dapat diakses. Periksa izin Safari.");
+          return false;
+        }
+      }
+      function stopCamera() {
+        stopDetection();
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((t) => t.stop());
+          cameraStream = null;
+        }
+        if (socket) {
+          socket.onclose = null;
+          socket.close();
+          socket = null;
+        }
+        const v = $("cameraVideo");
+        v.srcObject = null;
+        $("overlay")
+          .getContext("2d")
+          .clearRect(0, 0, $("overlay").width, $("overlay").height);
+        $("cameraPlaceholder").style.display = "grid";
+        $("cameraToggle").textContent = "Aktifkan kamera";
+        status("cameraStatus", "Nonaktif", "#ffbd59");
+        $("livePill").textContent = "● Siaga";
+      }
+      $("cameraToggle").addEventListener("click", async () => {
+        if (cameraStream) {
+          stopCamera();
+        } else {
+          const ok = await startCamera();
+          if (ok) startDetection();
+        }
+      });
+      function connectWebSocket() {
+        if (socket && socket.readyState <= WebSocket.OPEN) return;
+        socket = new WebSocket(wsURL);
+        socket.binaryType = "arraybuffer";
+        socket.onopen = () => {
+          status("aiStatus", "YOLO terhubung", "#25d88a");
+        };
+        socket.onmessage = (e) => {
+          frameInFlight = false;
+          let data;
+          try {
+            data = JSON.parse(e.data);
+          } catch (err) {
+            return;
+          }
+          if (data.status === "error") {
+            notify(data.error || "Kesalahan pemrosesan frame.");
+            return;
+          }
+          renderDetections(data);
+        };
+        socket.onerror = () => {
+          status("aiStatus", "Koneksi gagal", "#ff586b");
+        };
+        socket.onclose = () => {
+          frameInFlight = false;
+          if (isDetecting) {
+            status("aiStatus", "Menyambungkan ulang", "#ffbd59");
+            setTimeout(() => {
+              if (cameraStream && isDetecting) connectWebSocket();
+            }, 1500);
+          }
+        };
+      }
+      function startDetection() {
+        if (!cameraStream) {
+          notify("Aktifkan kamera terlebih dahulu.");
+          return;
+        }
+        if (isDetecting) return;
+        isDetecting = true;
+        $("detectionStatus").textContent = "Mendeteksi";
+        $("livePill").textContent = "● LIVE";
+        status("cameraStatus", "Deteksi aktif", "#25d88a");
+        frameLoop();
+      }
+      function stopDetection() {
+        isDetecting = false;
+        frameInFlight = false;
+        if (frameTimer !== null) {
+          clearTimeout(frameTimer);
+          frameTimer = null;
+        }
+        $("detectionStatus").textContent = "Dijeda";
+        $("livePill").textContent = "● Dijeda";
+      }
+      function frameLoop() {
+        if (!isDetecting || !cameraStream) return;
+        const video = $("cameraVideo");
+        if (
+          video.readyState >= 2 &&
+          socket?.readyState === WebSocket.OPEN &&
+          !frameInFlight
+        ) {
+          const canvas = document.createElement("canvas");
+          canvas.width = 480;
+          canvas.height = 360;
+          canvas.getContext("2d").drawImage(video, 0, 0, 480, 360);
+          canvas.toBlob(
+            async (blob) => {
+              if (
+                !blob ||
+                !isDetecting ||
+                socket?.readyState !== WebSocket.OPEN
+              )
+                return;
+              try {
+                const buffer = await blob.arrayBuffer();
+                if (!frameInFlight && socket?.readyState === WebSocket.OPEN) {
+                  frameInFlight = true;
+                  socket.send(buffer);
+                }
+              } catch (e) {
+                frameInFlight = false;
+              }
+            },
+            "image/jpeg",
+            0.6,
+          );
+        }
+        frameTimer = setTimeout(() => {
+          frameTimer = null;
+          frameLoop();
+        }, 180);
+      }
+      function drawBoxes(objects, fw, fh) {
+        const canvas = $("overlay"),
+          video = $("cameraVideo");
+        const w = video.videoWidth || fw || 640,
+          h = video.videoHeight || fh || 480;
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+        const sx = w / (fw || w),
+          sy = h / (fh || h);
+        objects.forEach((o) => {
+          if (!Array.isArray(o.bbox) || o.bbox.length !== 4) return;
+          const [x1, y1, x2, y2] = o.bbox.map(
+            (v, i) => v * (i % 2 === 0 ? sx : sy),
+          );
+          const label = `${o.label} ${Math.round(o.confidence * 100)}%`;
+          ctx.lineWidth = Math.max(2, w / 320);
+          ctx.strokeStyle = "#258fff";
+          ctx.fillStyle = "#258fff";
+          ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+          ctx.font = `bold ${Math.max(13, w / 38)}px sans-serif`;
+          const tw = ctx.measureText(label).width + 14;
+          ctx.fillRect(x1, Math.max(0, y1 - 27), tw, 25);
+          ctx.fillStyle = "#fff";
+          ctx.fillText(label, x1 + 7, Math.max(18, y1 - 9));
+        });
+      }
+      function renderDetections(data) {
+        const objects = data.objects || [];
+        $("objectCount").textContent = data.object_count ?? objects.length;
+        $("countPill").textContent = `◎ ${objects.length} objek`;
+        $("processingTime").textContent =
+          `${Math.round(data.processing_ms || 0)} ms`;
+        const now = performance.now();
+        if (lastResponseAt) {
+          responseIntervals.push(now - lastResponseAt);
+          if (responseIntervals.length > 8) responseIntervals.shift();
+          const avg =
+            responseIntervals.reduce((a, b) => a + b, 0) /
+            responseIntervals.length;
+          $("fps").textContent = (1000 / avg).toFixed(1);
+        }
+        lastResponseAt = now;
+        drawBoxes(objects, data.frame_width, data.frame_height);
+        const list = $("objectList");
+        list.innerHTML = "";
+        if (!objects.length) {
+          list.textContent = "Belum ada objek terdeteksi.";
+          return;
+        }
+        objects.slice(0, 7).forEach((o) => {
+          const row = document.createElement("div");
+          row.className = "object-row";
+          const name = document.createElement("strong");
+          name.textContent = o.label;
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = `${o.position} · ${Math.round(o.confidence * 100)}%`;
+          row.append(name, tag);
+          list.append(row);
+        });
+        maybeAnnounce(objects);
+      }
+      function maybeAnnounce(objects) {
+        if (
+          !isDetecting ||
+          isPTTHeld ||
+          isListening ||
+          isProcessingCommand ||
+          isSpeaking ||
+          !objects.length
+        )
+          return;
+        const o = objects[0],
+          key = `${o.label}:${o.position}`,
+          now = Date.now(),
+          last = alertTimes.get(key) || 0;
+        if (now - last < 6500) return;
+        alertTimes.set(key, now);
+        speak(`${o.label} terdeteksi di sebelah ${o.position}.`, "alert");
+      }
+      // Voice input uses MediaRecorder + backend transcription for iOS compatibility.
+      // SpeechRecognition is intentionally not used because support is inconsistent on iOS.
+      function initializeVoice() {
+        const supported = !!(
+          navigator.mediaDevices &&
+          navigator.mediaDevices.getUserMedia &&
+          window.MediaRecorder
+        );
+        speechSupported = supported;
+        if (!supported) {
+          notify("Perekaman suara tidak didukung browser ini. Gunakan kolom perintah.");
+          return;
+        }
+        notify("Siap. Tekan dan tahan mikrofon untuk berbicara.");
+      }
+
+      function setMicIdle(message) {
+        isListening = false;
+        $("micButton").classList.remove("listening");
+        $("micTitle").textContent = "Tekan dan tahan untuk bicara";
+        if (message) notify(message);
+      }
+
+      async function pressToTalkStart(e) {
+        e.preventDefault();
+        if (isPTTHeld || isProcessingCommand) return;
+        if (!speechSupported) {
+          notify("Perekaman suara tidak didukung. Gunakan kolom perintah di bawah.");
+          return;
+        }
+        if (isSpeaking && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          isSpeaking = false;
+        }
+
+        isPTTHeld = true;
+        releaseRequested = false;
+        audioChunks = [];
+        try {
+          if (e.pointerId !== undefined)
+            $("micButton").setPointerCapture?.(e.pointerId);
+          notify("Meminta akses mikrofon...");
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+          // The user may have released while the permission dialog was open.
+          if (!isPTTHeld || releaseRequested) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+            setMicIdle("Perekaman dibatalkan. Tekan dan tahan untuk mencoba lagi.");
+            return;
+          }
+
+          const mimeCandidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+          audioMimeType = "";
+          if (typeof MediaRecorder.isTypeSupported === "function") {
+            audioMimeType = mimeCandidates.find(type => MediaRecorder.isTypeSupported(type)) || "";
+          }
+          mediaRecorder = audioMimeType
+            ? new MediaRecorder(mediaStream, { mimeType: audioMimeType })
+            : new MediaRecorder(mediaStream);
+          audioMimeType = mediaRecorder.mimeType || audioMimeType || "application/octet-stream";
+          mediaRecorder.ondataavailable = event => {
+            if (event.data && event.data.size > 0) audioChunks.push(event.data);
+          };
+          mediaRecorder.onerror = event => {
+            console.error("MediaRecorder error:", event.error || event);
+            finishRecordingResources();
+            setMicIdle("Gagal merekam suara. Coba lagi atau gunakan kolom perintah.");
+          };
+          mediaRecorder.onstop = () => {
+            const chunks = audioChunks.slice();
+            const mime = audioMimeType;
+            finishRecordingResources();
+            if (chunks.length) transcribeAndRunCommand(chunks, mime);
+            else setMicIdle("Suara belum tertangkap. Tekan dan tahan lebih lama.");
+          };
+          mediaRecorder.start(250);
+          isListening = true;
+          $("micButton").classList.add("listening");
+          $("micTitle").textContent = "Sedang mendengarkan...";
+          notify("Ucapkan perintah, lalu lepaskan tombol.");
+        } catch (err) {
+          console.error("Microphone recording:", err);
+          isPTTHeld = false;
+          finishRecordingResources();
+          const message = err && err.name === "NotAllowedError"
+            ? "Akses mikrofon ditolak. Periksa izin mikrofon untuk situs NaviSight."
+            : err && err.name === "NotFoundError"
+              ? "Mikrofon tidak ditemukan pada perangkat ini."
+              : "Mikrofon gagal dimulai: " + (err.message || "kesalahan browser");
+          setMicIdle(message);
+        }
+      }
+
+      function finishRecordingResources() {
+        isListening = false;
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => track.stop());
+          mediaStream = null;
+        }
+        mediaRecorder = null;
+      }
+
+      function pressToTalkEnd(e) {
+        if (e) e.preventDefault();
+        if (!isPTTHeld) return;
+        isPTTHeld = false;
+        releaseRequested = true;
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          $("micTitle").textContent = "Memproses suara...";
+          notify("Mengirim rekaman untuk mengenali perintah...");
+          try { mediaRecorder.stop(); }
+          catch (err) {
+            console.error("Stop recording:", err);
+            finishRecordingResources();
+            setMicIdle("Rekaman gagal dihentikan. Silakan coba lagi.");
+          }
+        } else if (!mediaStream) {
+          setMicIdle("Perekaman dibatalkan.");
+        }
+      }
+
+      async function transcribeAndRunCommand(chunks, mimeType) {
+        const extension = mimeType.includes("mp4") ? "m4a" :
+          mimeType.includes("webm") ? "webm" : "bin";
+        const blob = new Blob(chunks, { type: mimeType });
+        if (!blob.size) {
+          setMicIdle("Rekaman kosong. Coba berbicara lebih jelas.");
+          return;
+        }
+        isProcessingCommand = true;
+        $("micButton").classList.remove("listening");
+        $("micTitle").textContent = "Memproses suara...";
+        try {
+          const form = new FormData();
+          form.append("audio", blob, `navisight-command.${extension}`);
+          const response = await fetch("/api/voice/transcribe", { method: "POST", body: form });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.detail || `Server error ${response.status}`);
+          const command = (data.text || "").trim().toLowerCase();
+          if (!command) throw new Error("Suara tidak berhasil dikenali. Coba bicara lebih jelas.");
+          notify(`Perintah dikenali: “${command}”`);
+          await handleVoiceCommand(command);
+          setMicIdle(`Perintah selesai: “${command}”`);
+        } catch (err) {
+          console.error("Voice transcription:", err);
+          setMicIdle(err.message || "Gagal memproses suara. Coba lagi.");
+        } finally {
+          isProcessingCommand = false;
+        }
+      }
+
+      const mic = $("micButton");
+      mic.addEventListener("pointerdown", pressToTalkStart);
+      mic.addEventListener("pointerup", pressToTalkEnd);
+      mic.addEventListener("pointercancel", pressToTalkEnd);
+      mic.addEventListener("lostpointercapture", pressToTalkEnd);
+      mic.addEventListener("contextmenu", (e) => e.preventDefault());
+      function submitTextCommand() {
+        const command = $("commandInput").value.trim().toLowerCase();
+        if (!command) return;
+        $("commandInput").value = "";
+        isProcessingCommand = true;
+        notify(`Memproses: “${command}”`);
+        handleVoiceCommand(command).finally(() => {
+          isProcessingCommand = false;
+        });
+      }
+      $("commandSend").addEventListener("click", submitTextCommand);
+      $("commandInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitTextCommand();
+      });
+      async function handleVoiceCommand(command) {
+        if (
+          command.includes("mulai deteksi") ||
+          command.includes("aktifkan kamera")
+        ) {
+          const ok = cameraStream ? true : await startCamera();
+          if (ok) {
+            startDetection();
+            speak("Deteksi lingkungan dimulai.");
+          }
+          return;
+        }
+        if (command.includes("berhenti deteksi") || command === "berhenti") {
+          stopDetection();
+          speak("Deteksi dihentikan.");
+          return;
+        }
+        if (command.includes("status aplikasi")) {
+          speak(
+            `Server ${serverOnline ? "terhubung" : "tidak terhubung"}. Kamera ${cameraStream ? "aktif" : "nonaktif"}. GPS ${gpsLocation ? "tersedia" : "belum tersedia"}.`,
+          );
+          return;
+        }
+        if (
+          command.includes("posisi saya") ||
+          command.includes("lokasi saya")
+        ) {
+          speak(
+            gpsLocation
+              ? `GPS aktif. Akurasi sekitar ${Math.round(gpsLocation.accuracy)} meter.`
+              : "Lokasi GPS belum tersedia.",
+          );
+          return;
+        }
+        if (command.includes("bantuan darurat") || command === "sos") {
+          shareEmergencyLocation();
+          return;
+        }
+        if (command.includes("bantuan") || command.includes("perintah")) {
+          speak(
+            "Perintah yang tersedia: mulai deteksi, berhenti deteksi, status aplikasi, di mana posisi saya, cari nama tempat, atau bantuan darurat.",
+          );
+          return;
+        }
+        const match = command.match(
+          /^(?:navigasi ke|antar saya ke|cari|carikan|tujuan)\s+(.+)$/,
+        );
+        const destination =
+          match?.[1] ||
+          (command.startsWith("cari ") || command.startsWith("carikan ")
+            ? command.replace(/^carikan?\s+/, "")
+            : null);
+        if (destination) {
+          $("destinationInput").value = destination.trim();
+          $("navigationSection").scrollIntoView({ behavior: "smooth" });
+          await searchDestination();
+          return;
+        }
+        speak(
+          "Maaf, perintah belum dikenali. Katakan bantuan untuk mendengar daftar perintah.",
+        );
+      }
+      async function searchDestination() {
+        const q = $("destinationInput").value.trim();
+        if (q.length < 2) {
+          notify("Masukkan nama tujuan minimal dua karakter.");
+          return;
+        }
+        if (!serverOnline) {
+          $("searchResults").textContent = "Server belum terhubung.";
+          return;
+        }
+        $("searchResults").textContent = "Mencari tujuan...";
+        try {
+          const params = new URLSearchParams({ q });
+          if (gpsLocation) {
+            params.set("latitude", String(gpsLocation.latitude));
+            params.set("longitude", String(gpsLocation.longitude));
+          }
+          const r = await fetch(`/api/search?${params.toString()}`, { cache: "no-store" });
+          const d = await readJsonResponse(r);
+          if (!r.ok) throw Error(d.detail || "Pencarian gagal.");
+          $("searchResults").innerHTML = "";
+          if (!d.results?.length) {
+            $("searchResults").textContent = "Tujuan tidak ditemukan.";
+            return;
+          }
+          d.results.forEach((place) => {
+            const b = document.createElement("button");
+            b.className = "result";
+            const titleEl = document.createElement("strong");
+            const distText = Number.isFinite(place.distance)
+              ? (place.distance >= 1000 ? ` · ${(place.distance / 1000).toFixed(1)} km` : ` · ${place.distance} m`)
+              : "";
+            titleEl.textContent = place.name + distText;
+            b.append(titleEl);
+            if (place.address) {
+              const addrEl = document.createElement("small");
+              addrEl.style.display = "block";
+              addrEl.style.opacity = "0.75";
+              addrEl.textContent = place.address;
+              b.append(addrEl);
+            }
+            b.addEventListener("click", () => selectDestination(place));
+            $("searchResults").append(b);
+          });
+        } catch (e) {
+          $("searchResults").textContent = e.message;
+        }
+      }
+      $("searchButton").addEventListener("click", searchDestination);
+      $("destinationInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") searchDestination();
+      });
+      function openInNativeMaps(place = selectedPlace) {
+        const q = $("destinationInput").value.trim();
+        let url;
+        if (place && Number.isFinite(place.latitude) && Number.isFinite(place.longitude)) {
+          url = `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}&travelmode=walking`;
+        } else if (q.length >= 2) {
+          url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=walking`;
+        } else if (gpsLocation) {
+          url = `https://www.google.com/maps/@${gpsLocation.latitude},${gpsLocation.longitude},17z`;
+        } else {
+          notify("Ketik tujuan dulu atau pilih dari hasil pencarian.");
+          return;
+        }
+        window.open(url, "_blank", "noopener");
+      }
+      $("openNativeMapsButton").addEventListener("click", () => openInNativeMaps());
+      async function selectDestination(place) {
+        selectedPlace = place;
+        if (!gpsLocation) {
+          notify("Tunggu sampai GPS mendapatkan lokasi.");
+          return;
+        }
+        if (!map) {
+          notify("Peta belum tersedia.");
+          return;
+        }
+        $("routeInfo").textContent = "Menghitung rute pejalan kaki...";
+        try {
+          const r = await fetch("/api/route", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              start_latitude: gpsLocation.latitude,
+              start_longitude: gpsLocation.longitude,
+              destination_latitude: place.latitude,
+              destination_longitude: place.longitude,
+            }),
+          });
+          const d = await readJsonResponse(r);
+          if (!r.ok) throw Error(d.detail || "Rute gagal dihitung.");
+          routeData = { ...d, destination: place };
+          if (routeLayer) map.removeLayer(routeLayer);
+          if (destinationMarker) map.removeLayer(destinationMarker);
+          routeLayer = L.geoJSON(
+            { type: "LineString", coordinates: d.coordinates },
+            { style: { color: "#168fff", weight: 7, opacity: 0.92, lineCap: "round", lineJoin: "round" } },
+          ).addTo(map);
+          destinationMarker = L.marker([place.latitude, place.longitude]).addTo(map).bindPopup(place.name);
+          map.fitBounds(routeLayer.getBounds(), { padding: [25, 25] });
+          $("routeInfo").textContent =
+            `Tujuan: ${place.name}\nJarak: ${(d.distance / 1000).toFixed(2)} km\nEstimasi: ${Math.round(d.duration / 60)} menit\n${d.steps?.length || 0} instruksi perjalanan.`;
+          $("startRouteButton").style.display = "block";
+          $("stopRouteButton").style.display = "none";
+          speak(
+            `Rute ditemukan. Jarak sekitar ${(d.distance / 1000).toFixed(1)} kilometer. Tekan mulai panduan suara untuk memulai.`,
+          );
+        } catch (e) {
+          $("routeInfo").textContent = e.message;
+        }
+      }
+      function startRouteGuidance() {
+        if (!routeData || !gpsLocation) {
+          notify("Pilih tujuan dan aktifkan GPS terlebih dahulu.");
+          return;
+        }
+        routeGuidanceActive = true;
+        setMapFollow(true);
+        routeStepIndex = 0;
+        offRouteCount = 0;
+        rerouteInProgress = false;
+        // The first ORS step is the departure instruction; announce it immediately.
+        const firstInstruction = routeData.steps?.[0]?.instruction;
+        if (firstInstruction) routeStepIndex = 1;
+        $("startRouteButton").style.display = "none";
+        $("stopRouteButton").style.display = "block";
+        $("navBanner").style.display = "block";
+        $("navStepText").textContent = firstInstruction || "Ikuti rute pada peta";
+        $("navStepMeta").textContent = `Total jarak: ${(routeData.distance / 1000).toFixed(2)} km · ±${Math.round(routeData.duration / 60)} menit`;
+        speak(
+          "Panduan perjalanan dimulai. " + (firstInstruction || "Ikuti petunjuk suara.") + " Tetap gunakan alat bantu mobilitas Anda.",
+        );
+      }
+      function stopRouteGuidance() {
+        routeGuidanceActive = false;
+        $("startRouteButton").style.display = routeData ? "block" : "none";
+        $("stopRouteButton").style.display = "none";
+        $("navBanner").style.display = "none";
+        speak("Panduan navigasi dihentikan.");
+      }
+      $("startRouteButton").addEventListener("click", startRouteGuidance);
+      $("stopRouteButton").addEventListener("click", stopRouteGuidance);
+      function haversine(a, b) {
+        const R = 6371000,
+          toRad = (x) => (x * Math.PI) / 180,
+          dLat = toRad(b[1] - a[1]),
+          dLon = toRad(b[0] - a[0]);
+        const x =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(a[1])) *
+            Math.cos(toRad(b[1])) *
+            Math.sin(dLon / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+      }
+      function distanceToRouteMeters(point, coordinates) {
+        if (!coordinates || coordinates.length < 2) return Infinity;
+        const lat0 = (point[1] * Math.PI) / 180;
+        const metersPerLon = 111320 * Math.cos(lat0);
+        const metersPerLat = 110540;
+        let best = Infinity;
+        for (let i = 0; i < coordinates.length - 1; i++) {
+          const a = coordinates[i], b = coordinates[i + 1];
+          const ax = (a[0] - point[0]) * metersPerLon;
+          const ay = (a[1] - point[1]) * metersPerLat;
+          const bx = (b[0] - point[0]) * metersPerLon;
+          const by = (b[1] - point[1]) * metersPerLat;
+          const dx = bx - ax, dy = by - ay;
+          const length2 = dx * dx + dy * dy;
+          const t = length2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / length2)) : 0;
+          best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+        }
+        return best;
+      }
+      async function recalculateRoute() {
+        if (!routeData?.destination || !gpsLocation || rerouteInProgress) return;
+        const now = Date.now();
+        if (now - lastRerouteAt < 15000) return;
+        rerouteInProgress = true;
+        lastRerouteAt = now;
+        speak("Anda tampaknya keluar dari jalur. Saya sedang menghitung ulang rute.");
+        try {
+          const destination = routeData.destination;
+          const response = await fetch("/api/route", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify({
+              start_latitude: gpsLocation.latitude,
+              start_longitude: gpsLocation.longitude,
+              destination_latitude: destination.latitude,
+              destination_longitude: destination.longitude,
+            }),
+          });
+          const data = await readJsonResponse(response);
+          if (!response.ok) throw Error(data.detail || "Rute alternatif gagal dihitung.");
+          if (!Array.isArray(data.coordinates) || data.coordinates.length < 2 || !data.steps?.length) {
+            throw Error("Data rute alternatif tidak lengkap.");
+          }
+          routeData = { ...data, destination };
+          if (routeLayer && map) map.removeLayer(routeLayer);
+          if (destinationMarker && map) map.removeLayer(destinationMarker);
+          routeLayer = L.geoJSON(
+            { type: "LineString", coordinates: data.coordinates },
+            { style: { color: "#168fff", weight: 7, opacity: 0.92, lineCap: "round", lineJoin: "round" } },
+          ).addTo(map);
+          if (map) destinationMarker = L.marker([destination.latitude, destination.longitude]).addTo(map).bindPopup(destination.name);
+          routeStepIndex = 0;
+          const first = routeData.steps[0]?.instruction;
+          if (first) { speak("Rute baru ditemukan. " + first); routeStepIndex = 1; }
+          offRouteCount = 0;
+          if (map) map.fitBounds(routeLayer.getBounds(), { padding: [25, 25] });
+          $("routeInfo").textContent = "Rute berhasil diperbarui. Ikuti instruksi suara.";
+        } catch (error) {
+          console.error("Rerouting gagal:", error);
+          speak("Rute alternatif belum tersedia. Berhenti di tempat aman dan periksa koneksi.", "normal");
+          $("routeInfo").textContent = error.message;
+        } finally {
+          rerouteInProgress = false;
+        }
+      }
+      function checkRouteProgress() {
+        if (!routeGuidanceActive || !routeData?.steps?.length || !gpsLocation) return;
+        if (gpsLocation.accuracy > 100) {
+          status("gpsStatus", `GPS lemah ±${Math.round(gpsLocation.accuracy)} m`, "#ffbd59");
+          return;
+        }
+        const steps = routeData.steps;
+        const coords = routeData.coordinates;
+        const currentPoint = [gpsLocation.longitude, gpsLocation.latitude];
+        const deviation = distanceToRouteMeters(currentPoint, coords);
+        if (deviation > Math.max(45, gpsLocation.accuracy * 1.5)) {
+          offRouteCount++;
+          if (offRouteCount >= 3) {
+            recalculateRoute();
+            return;
+          }
+        } else {
+          offRouteCount = 0;
+        }
+        if (routeStepIndex >= steps.length) {
+          const destination = routeData.destination;
+          if (destination) {
+            const remaining = haversine(currentPoint, [destination.longitude, destination.latitude]);
+            $("navBanner").style.display = "block";
+            $("navStepText").textContent = `Menuju titik tujuan: ${destination.name}`;
+            $("navStepMeta").textContent = `Sisa jarak: ${Math.round(remaining)} m`;
+            if (remaining <= Math.max(25, gpsLocation.accuracy)) {
+              routeGuidanceActive = false;
+              speak("Anda telah mencapai area tujuan. Pastikan lokasi akhir aman sebelum melanjutkan.");
+              $("routeInfo").textContent += "\nAnda berada di area tujuan.";
+              $("navBanner").style.display = "none";
+              $("startRouteButton").style.display = "block";
+              $("stopRouteButton").style.display = "none";
+            }
+          }
+          return;
+        }
+        const step = steps[routeStepIndex];
+        const waypoints = step.way_points || [];
+        // ORS way_points contains [segment_start, maneuver_end]. Aim at the end
+        // of the current step so guidance is announced before the turn, not after it.
+        const maneuverIndex = Number.isInteger(waypoints[1]) ? waypoints[1] : (Number.isInteger(waypoints[0]) ? waypoints[0] : 0);
+        const target = coords[Math.max(0, Math.min(maneuverIndex, coords.length - 1))];
+        if (!target) return;
+        const distance = haversine(currentPoint, target);
+        const remainingToDest = routeData.destination
+          ? haversine(currentPoint, [routeData.destination.longitude, routeData.destination.latitude])
+          : null;
+        $("navBanner").style.display = "block";
+        $("navStepText").textContent = step.instruction || step.instruction_id || "Lanjutkan perjalanan.";
+        $("navStepMeta").textContent =
+          `Belokan berikutnya: ${Math.round(distance)} m` +
+          (remainingToDest !== null ? ` · Sisa ke tujuan: ${remainingToDest >= 1000 ? (remainingToDest / 1000).toFixed(2) + " km" : Math.round(remainingToDest) + " m"}` : "");
+        const announceDistance = Math.max(65, Math.min(100, gpsLocation.accuracy * 1.5));
+        if (distance <= announceDistance) {
+          const instruction = step.instruction || step.instruction_id || "Lanjutkan perjalanan.";
+          speak(instruction);
+          routeStepIndex++;
+        }
+      }
+      function playSosAlarm() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          // 6 urgent high-pitched beeps (dual-tone siren pattern)
+          [0, 0.25, 0.5, 0.85, 1.1, 1.35].forEach((offset, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(idx % 2 === 0 ? 880 : 1046.5, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.35, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.21);
+          });
+          setTimeout(() => ctx.close().catch(() => {}), 2000);
+        } catch {}
+      }
+      function shareEmergencyLocation() {
+        playSosAlarm();
+        if (navigator.vibrate) {
+          navigator.vibrate([200, 100, 200, 100, 400]);
+        }
+        if (!gpsLocation) {
+          notify("SOS aktif! Lokasi GPS belum tersedia — nyalakan GPS terlebih dahulu.");
+          speak("Peringatan darurat aktif. Lokasi GPS belum tersedia, nyalakan GPS terlebih dahulu.");
+          return;
+        }
+        const url = `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
+        const text = `Saya membutuhkan bantuan. Lokasi saya: ${url}`;
+        notify("SOS aktif! Mengirim tautan lokasi darurat...");
+        speak("Peringatan darurat aktif. Membagikan lokasi Anda sekarang.");
+        if (navigator.share) {
+          navigator
+            .share({ title: "Lokasi Darurat NaviSight", text })
+            .catch(() => {
+              if (navigator.clipboard?.writeText)
+                navigator.clipboard
+                  .writeText(text)
+                  .then(() =>
+                    notify(
+                      "Tautan lokasi disalin. Kirim kepada kontak darurat.",
+                    ),
+                  )
+                  .catch(() => window.open(url, "_blank"));
+              else window.open(url, "_blank");
+            });
+        } else if (navigator.clipboard?.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() =>
+              notify("Tautan lokasi disalin. Kirim kepada kontak darurat."),
+            )
+            .catch(() => window.open(url, "_blank"));
+        } else {
+          window.open(url, "_blank");
+        }
+      }
+      $("sosButton").addEventListener("click", shareEmergencyLocation);
+      $("sosQuick").addEventListener("click", shareEmergencyLocation);
+      $("statusButton").addEventListener("click", () =>
+        speak(
+          `Server ${serverOnline ? "online" : "offline"}. Kamera ${cameraStream ? "aktif" : "nonaktif"}. GPS ${gpsLocation ? "aktif" : "belum tersedia"}. Deteksi ${isDetecting ? "berjalan" : "berhenti"}.`,
+        ),
+      );
+      $("helpButton").addEventListener("click", () =>
+        speak(
+          "Tekan dan tahan mikrofon, ucapkan perintah, lalu lepaskan. Contoh: mulai deteksi, berhenti, cari rumah sakit, status aplikasi, atau bantuan darurat.",
+        ),
+      );
+      document.querySelectorAll("[data-scroll]").forEach((b) =>
+        b.addEventListener("click", () => {
+          document
+            .getElementById(b.dataset.scroll)
+            .scrollIntoView({ behavior: "smooth" });
+          document
+            .querySelectorAll(".nav-btn")
+            .forEach((n) => n.classList.remove("active"));
+          const nav = b.classList.contains("nav-btn") ? b : null;
+          if (nav) nav.classList.add("active");
+        }),
+      );
+      window.addEventListener("beforeunload", () => {
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+        if (cameraStream) cameraStream.getTracks().forEach((t) => t.stop());
+        if (socket) socket.close();
+      });
+      initMap();
+      checkServer();
+      initializeVoice();
+      if (navigator.permissions?.query) {
+        navigator.permissions.query({ name: "geolocation" }).then((res) => {
+          if (res.state === "granted") startGPS();
+        }).catch(() => {});
+      }
+      setInterval(checkServer, 15000);
+    </script>
+  </body>
+</html>
