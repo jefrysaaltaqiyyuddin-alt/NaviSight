@@ -24,6 +24,7 @@ app = FastAPI(title="NaviSight API", version="2.0.0")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MOBILE_PAGE = BASE_DIR / "mobile" / "index.html"
+MOBILE_LOGO = BASE_DIR / "mobile" / "logo.png"
 
 detector = None
 analyzer = SceneAnalyzer()
@@ -70,6 +71,13 @@ async def home():
     return FileResponse(MOBILE_PAGE)
 
 
+@app.get("/logo.png")
+async def logo():
+    if not MOBILE_LOGO.is_file():
+        raise HTTPException(status_code=404, detail="Logo tidak ditemukan.")
+    return FileResponse(MOBILE_LOGO, media_type="image/png")
+
+
 @app.get("/health")
 async def health():
     return {
@@ -105,6 +113,7 @@ async def transcribe_voice_command(audio: UploadFile = File(...)):
 
         def run_transcription():
             global whisper_model
+            os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
             from faster_whisper import WhisperModel
             with whisper_model_lock:
                 if whisper_model is None:

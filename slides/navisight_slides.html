@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>NaviSight — Presentasi Proyek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0a2638;
+      --navy-2: #122d3d;
+      --navy-border: #1e465c;
+      --cobalt: #0369a1;
+      --cyan: #22d3ee;
+      --cyan-dark: #0891b2;
+      --amber: #fbbf24;
+      --amber-soft: #fef3c7;
+      --amber-text: #92400e;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --green: #16a34a;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --line: #d4e3ec;
+      --muted: #475569;
+    }
+    html, body {
+      font-family: "Inter", "Segoe UI", sans-serif;
+      background: #061824;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    h1, h2, h3, .display, .kpi-val {
+      font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    }
+    .slide {
+      width: 13.333in;
+      height: 7.5in;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide:last-child { page-break-after: auto; }
+    .dark { background: radial-gradient(circle at 85% 20%, #153e56 0%, #0a2638 62%, #071b29 100%); color: #f8fafc; }
+    .light { background: var(--bg); color: var(--navy); }
+    .slide-num {
+      position: absolute;
+      bottom: 24px;
+      right: 40px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      opacity: 0.55;
+    }
+    .slide-foot {
+      position: absolute;
+      bottom: 24px;
+      left: 52px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pad { padding: 48px 56px 56px; flex: 1; display: flex; flex-direction: column; }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan-dark);
+      margin-bottom: 10px;
+    }
+    .dark .kicker { color: var(--cyan); }
+    .kicker .bar { width: 24px; height: 3px; border-radius: 99px; background: currentColor; }
+    h2.title {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .lead {
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 780px;
+    }
+    .dark .lead { color: #cbd5e1; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px 24px;
+      box-shadow: 0 8px 24px rgba(10, 38, 56, 0.05);
+    }
+    .dark-card {
+      background: rgba(18, 45, 61, 0.9);
+      border: 1px solid var(--navy-border);
+      border-radius: 20px;
+      padding: 22px 24px;
+    }
+    .ico-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+    .ico-box svg { width: 22px; height: 22px; }
+    /* Slide 1 Hero */
+    .s1-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 36px; flex: 1; }
+    .brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .brand-logo { width: 62px; height: 62px; background: #fff; border-radius: 16px; padding: 4px; display: grid; place-items: center; box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .hero-img-wrap {
+      border-radius: 28px;
+      overflow: hidden;
+      border: 2px solid rgba(34, 211, 238, 0.35);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.42);
+      height: 470px;
+    }
+    .hero-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* Bar chart */
+    .bar-row { display: grid; grid-template-columns: 175px 1fr 56px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+    .bar-track { height: 12px; background: #e2ecf2; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide dark">
+    <div style="position:absolute; top:-120px; right:-120px; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle, rgba(34,211,238,0.18), transparent 70%);"></div>
+    <div class="pad" style="justify-content:center;">
+      <div class="s1-grid">
+        <div>
+          <div class="brand-row">
+            <div class="brand-logo"><img src="assets/logo.png" alt="Logo NaviSight" /></div>
+            <div>
+              <div style="font-family:'Plus Jakarta Sans'; font-size:28px; font-weight:800; letter-spacing:-0.03em;">Navi<span style="color:var(--cyan);">Sight</span></div>
+              <div style="font-size:12px; color:#bae6fd; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">Smart Visual Assistant</div>
+            </div>
+          </div>
+          <div class="pill" style="background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.4); color:var(--amber); margin-bottom:18px;">
+            Presentasi Proyek • AI &amp; Aksesibilitas
+          </div>
+          <h1 style="font-size:41px; font-weight:800; line-height:1.15; letter-spacing:-0.03em; margin-bottom:18px;">
+            Asisten Navigasi &amp; Deteksi Rintangan <span style="color:var(--cyan);">Real-Time</span> bagi Penyandang Tunanetra
+          </h1>
+          <p class="lead" style="font-size:16.5px; margin-bottom:28px;">
+            Menggabungkan deteksi objek <strong>YOLO11</strong>, asisten suara <strong>Faster-Whisper</strong>, dan navigasi jalan kaki <strong>OpenRouteService</strong> langsung melalui browser ponsel.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <span class="pill" style="background:rgba(34,211,238,0.14); border:1px solid rgba(34,211,238,0.35); color:#e0f2fe;">YOLO11 (16 Kelas)</span>
+            <span class="pill" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#f1f5f9;">Faster-Whisper ID</span>
+            <span class="pill" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#f1f5f9;">FastAPI &amp; WebSocket</span>
+            <span class="pill" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); color:#f1f5f9;">OpenStreetMap</span>
+          </div>
+        </div>
+        <div class="hero-img-wrap">
+          <img src="assets/hero.jpg" alt="Ilustrasi pengguna NaviSight" />
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">NaviSight • Sistem Asisten Navigasi Cerdas</div>
+    <div class="slide-num">01 / 08</div>
+  </section>
+
+  <!-- SLIDE 2: LATAR BELAKANG & PERMASALAHAN -->
+  <section class="slide light">
+    <div class="pad">
+      <div class="kicker"><span class="bar"></span> Latar Belakang</div>
+      <h2 class="title">Tantangan Mobilitas Penyandang Tunanetra</h2>
+      <p class="lead" style="margin-bottom:28px;">Aktivitas berjalan di ruang publik masih menyimpan risiko tinggi karena keterbatasan informasi visual di sekitar pengguna.</p>
+      <div style="display:grid; grid-template-columns:1.05fr 0.95fr; gap:28px; flex:1; align-items:center;">
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card" style="display:flex; gap:18px; align-items:flex-start;">
+            <div class="ico-box" style="background:#e0f2fe; color:var(--cobalt); flex-shrink:0; margin:0;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div>
+              <h3 style="font-size:17px; margin-bottom:5px;">Rintangan Tidak Terlihat</h3>
+              <p style="font-size:14px; color:var(--muted); line-height:1.5;">Lubang jalan, tiang, tangga, dan kendaraan bergerak sering sulit terdeteksi dini hanya dengan alat bantu konvensional.</p>
+            </div>
+          </div>
+          <div class="card" style="display:flex; gap:18px; align-items:flex-start;">
+            <div class="ico-box" style="background:var(--amber-soft); color:var(--amber-text); flex-shrink:0; margin:0;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <h3 style="font-size:17px; margin-bottom:5px;">Kesulitan Navigasi Rute Baru</h3>
+              <p style="font-size:14px; color:var(--muted); line-height:1.5;">Pencarian tempat tujuan dan panduan belokan jalan kaki membutuhkan antarmuka suara yang ramah dan responsif.</p>
+            </div>
+          </div>
+          <div class="card" style="display:flex; gap:18px; align-items:flex-start;">
+            <div class="ico-box" style="background:var(--red-soft); color:var(--red); flex-shrink:0; margin:0;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <h3 style="font-size:17px; margin-bottom:5px;">Akses Bantuan Saat Darurat</h3>
+              <p style="font-size:14px; color:var(--muted); line-height:1.5;">Diperlukan mekanisme cepat satu sentuhan atau perintah suara untuk membunyikan alarm dan mengirim lokasi GPS.</p>
+            </div>
+          </div>
+        </div>
+        <div style="border-radius:24px; overflow:hidden; border:1px solid var(--line); box-shadow:0 16px 38px rgba(10,38,56,0.1); height:440px; position:relative;">
+          <img src="assets/detect.jpg" alt="Ilustrasi deteksi rintangan jalan" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <div style="position:absolute; left:16px; right:16px; bottom:16px; background:rgba(10,38,56,0.88); color:#fff; padding:12px 16px; border-radius:14px; font-size:13px; border-left:4px solid var(--amber);">
+            <strong>Tujuan NaviSight:</strong> Memberikan peringatan dini berbasis suara &amp; panduan rute yang praktis langsung dari smartphone.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">NaviSight • Latar Belakang &amp; Masalah</div>
+    <div class="slide-num">02 / 08</div>
+  </section>
+
+  <!-- SLIDE 3: SOLUSI & 4 PILAR UTAMA -->
+  <section class="slide dark">
+    <div class="pad">
+      <div class="kicker"><span class="bar"></span> Solusi Inovatif</div>
+      <h2 class="title">4 Fitur Utama <span style="color:var(--cyan);">NaviSight</span></h2>
+      <p class="lead" style="margin-bottom:32px;">Berbasis web tanpa instalasi aplikasi tambahan — cukup buka tautan HTTPS di browser ponsel.</p>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; flex:1; align-items:stretch;">
+        <div class="dark-card" style="display:flex; flex-direction:column;">
+          <div class="ico-box" style="background:rgba(34,211,238,0.15); color:var(--cyan);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3 style="font-size:18px; margin-bottom:10px;">Deteksi YOLO11</h3>
+          <p style="font-size:13.5px; color:#cbd5e1; line-height:1.6; flex:1;">Mengenali 16 kelas rintangan jalan secara real-time melalui kamera HP, menentukan posisi <strong>kiri / depan / kanan</strong>, dan mengucapkannya dalam Bahasa Indonesia.</p>
+          <div class="pill" style="background:rgba(34,211,238,0.12); color:var(--cyan); margin-top:14px; align-self:flex-start;">WebSocket /ws</div>
+        </div>
+        <div class="dark-card" style="display:flex; flex-direction:column;">
+          <div class="ico-box" style="background:rgba(251,191,36,0.15); color:var(--amber);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </div>
+          <h3 style="font-size:18px; margin-bottom:10px;">Voice Assistant</h3>
+          <p style="font-size:13.5px; color:#cbd5e1; line-height:1.6; flex:1;">Kontrol aplikasi cukup dengan suara <strong>Push-to-Talk</strong>: mulai/berhenti deteksi, cek status, cari lokasi, hingga aktifkan SOS.</p>
+          <div class="pill" style="background:rgba(251,191,36,0.12); color:var(--amber); margin-top:14px; align-self:flex-start;">Faster-Whisper</div>
+        </div>
+        <div class="dark-card" style="display:flex; flex-direction:column;">
+          <div class="ico-box" style="background:rgba(56,189,248,0.15); color:#38bdf8;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          </div>
+          <h3 style="font-size:18px; margin-bottom:10px;">Navigasi Rute</h3>
+          <p style="font-size:13.5px; color:#cbd5e1; line-height:1.6; flex:1;">Pencarian tempat terdekat (Photon + Nominatim), rute jalan kaki (ORS + fallback OSRM), banner belokan langsung, &amp; panduan suara.</p>
+          <div class="pill" style="background:rgba(56,189,248,0.12); color:#7dd3fc; margin-top:14px; align-self:flex-start;">OpenStreetMap</div>
+        </div>
+        <div class="dark-card" style="display:flex; flex-direction:column; border-color:rgba(239,68,68,0.4);">
+          <div class="ico-box" style="background:rgba(239,68,68,0.18); color:#f87171;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <h3 style="font-size:18px; margin-bottom:10px;">Darurat SOS</h3>
+          <p style="font-size:13.5px; color:#cbd5e1; line-height:1.6; flex:1;">Satu sentuhan atau perintah suara untuk membunyikan <strong>alarm sirine</strong>, menggetarkan HP, dan membagikan tautan lokasi GPS terkini.</p>
+          <div class="pill" style="background:rgba(239,68,68,0.16); color:#fca5a5; margin-top:14px; align-self:flex-start;">Alarm &amp; Share GPS</div>
+        </div>
+      </div>
+      <div style="margin-top:22px; background:rgba(255,255,255,0.06); border:1px solid var(--navy-border); border-radius:16px; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; font-size:13.5px;">
+        <span style="color:#e2e8f0;"><strong>Desain Ramah Low Vision:</strong> Palet Universal Accessibility (Navy #0A2638 • Cobalt #0369A1 • Cyan #22D3EE • Amber #FBBF24)</span>
+        <span style="color:var(--cyan); font-weight:700;">Kontras Tinggi</span>
+      </div>
+    </div>
+    <div class="slide-foot">NaviSight • Solusi &amp; Fitur Utama</div>
+    <div class="slide-num">03 / 08</div>
+  </section>
+
+  <!-- SLIDE 4: ARSITEKTUR SISTEM -->
+  <section class="slide light">
+    <div class="pad">
+      <div class="kicker"><span class="bar"></span> Arsitektur Sistem</div>
+      <h2 class="title">Alur Kerja Client–Server Real-Time</h2>
+      <p class="lead" style="margin-bottom:28px;">Pemrosesan berat AI dijalankan di server lokal sehingga smartphone tetap ringan dan hemat daya.</p>
+      <div style="display:grid; grid-template-columns:1fr 60px 0.85fr 60px 1.15fr; align-items:center; gap:4px; margin-bottom:28px;">
+        <!-- Client -->
+        <div class="card" style="border-top:5px solid var(--cobalt); height:270px; display:flex; flex-direction:column;">
+          <div style="font-size:11px; font-weight:800; color:var(--cobalt); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px;">Client — Browser HP</div>
+          <h3 style="font-size:19px; margin-bottom:14px;">Antarmuka Mobile Web</h3>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:9px; font-size:13.5px; color:var(--muted);">
+            <li>• Kamera belakang (JPEG 480×360)</li>
+            <li>• Mikrofon (MediaRecorder PTT)</li>
+            <li>• Sensor GPS &amp; kompas heading</li>
+            <li>• Web Speech API (TTS Bahasa Indonesia)</li>
+            <li>• Peta interaktif Leaflet.js</li>
+          </ul>
+        </div>
+        <div style="text-align:center; font-size:28px; color:var(--cobalt); font-weight:800;">⇄</div>
+        <!-- Tunnel -->
+        <div class="card" style="background:var(--navy); color:#fff; border:none; height:210px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+          <div class="ico-box" style="background:rgba(34,211,238,0.16); color:var(--cyan); margin-bottom:10px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3 style="font-size:17px; margin-bottom:6px;">HTTPS Tunnel</h3>
+          <p style="font-size:12.5px; color:#bae6fd; line-height:1.45;">Cloudflare Tunnel / SSL lokal untuk mengizinkan izin kamera, mic &amp; GPS di browser HP.</p>
+        </div>
+        <div style="text-align:center; font-size:28px; color:var(--cobalt); font-weight:800;">⇄</div>
+        <!-- Backend -->
+        <div class="card" style="border-top:5px solid var(--amber); height:270px; display:flex; flex-direction:column;">
+          <div style="font-size:11px; font-weight:800; color:var(--amber-text); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px;">Server — Python FastAPI</div>
+          <h3 style="font-size:19px; margin-bottom:14px;">Backend &amp; Mesin AI</h3>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:9px; font-size:13.5px; color:var(--muted);">
+            <li>• <strong>WebSocket /ws:</strong> Deteksi YOLO11 + SceneAnalyzer</li>
+            <li>• <strong>POST /api/voice/transcribe:</strong> Faster-Whisper</li>
+            <li>• <strong>GET /api/search:</strong> Photon &amp; Nominatim</li>
+            <li>• <strong>POST /api/route:</strong> OpenRouteService + OSRM</li>
+            <li>• <strong>POST/GET /api/location:</strong> Sinkronisasi GPS</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Bottom tech strip -->
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-top:auto;">
+        <div class="card" style="padding:14px 18px; display:flex; align-items:center; gap:12px;">
+          <span style="width:10px; height:10px; border-radius:50%; background:var(--cobalt);"></span>
+          <div><div style="font-size:13px; font-weight:700;">Python 3.11 + FastAPI</div><div style="font-size:11.5px; color:var(--muted);">Backend API &amp; ASGI Uvicorn</div></div>
+        </div>
+        <div class="card" style="padding:14px 18px; display:flex; align-items:center; gap:12px;">
+          <span style="width:10px; height:10px; border-radius:50%; background:var(--cyan-dark);"></span>
+          <div><div style="font-size:13px; font-weight:700;">Ultralytics YOLO11s</div><div style="font-size:11.5px; color:var(--muted);">Model kustom <code>best.pt</code></div></div>
+        </div>
+        <div class="card" style="padding:14px 18px; display:flex; align-items:center; gap:12px;">
+          <span style="width:10px; height:10px; border-radius:50%; background:var(--amber);"></span>
+          <div><div style="font-size:13px; font-weight:700;">Faster-Whisper</div><div style="font-size:11.5px; color:var(--muted);">STT CPU/int8 Bahasa ID</div></div>
+        </div>
+        <div class="card" style="padding:14px 18px; display:flex; align-items:center; gap:12px;">
+          <span style="width:10px; height:10px; border-radius:50%; background:var(--green);"></span>
+          <div><div style="font-size:13px; font-weight:700;">OpenStreetMap</div><div style="font-size:11.5px; color:var(--muted);">Photon, ORS &amp; OSRM</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">NaviSight • Arsitektur &amp; Teknologi</div>
+    <div class="slide-num">04 / 08</div>
+  </section>
+
+  <!-- SLIDE 5: MODEL AI & HASIL EVALUASI -->
+  <section class="slide light">
+    <div class="pad">
+      <div class="kicker"><span class="bar"></span> Model AI &amp; Evaluasi</div>
+      <h2 class="title">Hasil Pelatihan YOLO11s (16 Kelas Rintangan)</h2>
+      <p class="lead" style="margin-bottom:22px;">Dilatih selama 100 epoch di Google Colab (GPU T4) dengan ukuran input 640×640.</p>
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:22px;">
+        <div class="card" style="background:var(--navy); color:#fff; border:none; text-align:center; padding:18px;">
+          <div class="kpi-val" style="font-size:34px; font-weight:800; color:var(--cyan);">76.0%</div>
+          <div style="font-size:12px; color:#cbd5e1; font-weight:600;">mAP@50</div>
+        </div>
+        <div class="card" style="text-align:center; padding:18px;">
+          <div class="kpi-val" style="font-size:34px; font-weight:800; color:var(--cobalt);">79.4%</div>
+          <div style="font-size:12px; color:var(--muted); font-weight:600;">Precision</div>
+        </div>
+        <div class="card" style="text-align:center; padding:18px;">
+          <div class="kpi-val" style="font-size:34px; font-weight:800; color:var(--cobalt);">71.2%</div>
+          <div style="font-size:12px; color:var(--muted); font-weight:600;">Recall</div>
+        </div>
+        <div class="card" style="text-align:center; padding:18px;">
+          <div class="kpi-val" style="font-size:34px; font-weight:800; color:var(--amber-text);">55.3%</div>
+          <div style="font-size:12px; color:var(--muted); font-weight:600;">mAP@50–95</div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:24px; flex:1; align-items:start;">
+        <div class="card">
+          <h3 style="font-size:16px; margin-bottom:14px;">Skor mAP@50–95 pada Kelas Utama</h3>
+          <div class="bar-row"><span>Jembatan Penyeberangan</span><div class="bar-track"><div class="bar-fill" style="width:71%; background:var(--cobalt);"></div></div><span>71.0%</span></div>
+          <div class="bar-row"><span>Zebra Cross</span><div class="bar-track"><div class="bar-fill" style="width:69.2%; background:var(--cobalt);"></div></div><span>69.2%</span></div>
+          <div class="bar-row"><span>Rel Kereta (Railway)</span><div class="bar-track"><div class="bar-fill" style="width:66.4%; background:var(--cyan-dark);"></div></div><span>66.4%</span></div>
+          <div class="bar-row"><span>Pohon (Tree)</span><div class="bar-track"><div class="bar-fill" style="width:65.1%; background:var(--cyan-dark);"></div></div><span>65.1%</span></div>
+          <div class="bar-row"><span>Trotoar (Sidewalk)</span><div class="bar-track"><div class="bar-fill" style="width:64.1%; background:var(--cyan-dark);"></div></div><span>64.1%</span></div>
+          <div class="bar-row"><span>Orang (Person)</span><div class="bar-track"><div class="bar-fill" style="width:61.4%; background:var(--cobalt);"></div></div><span>61.4%</span></div>
+          <div class="bar-row"><span>Tiang (Pole)</span><div class="bar-track"><div class="bar-fill" style="width:57.9%; background:var(--cobalt);"></div></div><span>57.9%</span></div>
+          <div class="bar-row"><span>Kendaraan (Vehicle)</span><div class="bar-track"><div class="bar-fill" style="width:55.4%; background:var(--cobalt);"></div></div><span>55.4%</span></div>
+          <div class="bar-row"><span>Tangga (Stairs)</span><div class="bar-track"><div class="bar-fill" style="width:34.3%; background:var(--amber);"></div></div><span>34.3%</span></div>
+          <div class="bar-row" style="margin-bottom:0;"><span>Lubang Jalan (Pothole)</span><div class="bar-track"><div class="bar-fill" style="width:26.1%; background:var(--amber);"></div></div><span>26.1%</span></div>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+          <h3 style="font-size:16px;">16 Kelas dalam Bahasa Indonesia</h3>
+          <div style="display:flex; flex-wrap:wrap; gap:7px;">
+            <span class="pill" style="background:#e0f2fe; color:var(--cobalt);">Orang</span>
+            <span class="pill" style="background:#e0f2fe; color:var(--cobalt);">Kendaraan</span>
+            <span class="pill" style="background:#e0f2fe; color:var(--cobalt);">Lubang jalan</span>
+            <span class="pill" style="background:#e0f2fe; color:var(--cobalt);">Tangga</span>
+            <span class="pill" style="background:#e0f2fe; color:var(--cobalt);">Tiang</span>
+            <span class="pill" style="background:#e0f2fe; color:var(--cobalt);">Trotoar</span>
+            <span class="pill" style="background:#e0f2fe; color:var(--cobalt);">Zebra cross</span>
+            <span class="pill" style="background:#e0f2fe; color:var(--cobalt);">Rintangan</span>
+            <span class="pill" style="background:#eef5f9; color:var(--navy);">Pohon</span>
+            <span class="pill" style="background:#eef5f9; color:var(--navy);">Lampu lalu lintas</span>
+            <span class="pill" style="background:#eef5f9; color:var(--navy);">Rambu lalu lintas</span>
+            <span class="pill" style="background:#eef5f9; color:var(--navy);">Pembatas jalan</span>
+            <span class="pill" style="background:#eef5f9; color:var(--navy);">Rel kereta</span>
+            <span class="pill" style="background:#eef5f9; color:var(--navy);">Kereta</span>
+            <span class="pill" style="background:#eef5f9; color:var(--navy);">Jembatan penyeberangan</span>
+            <span class="pill" style="background:#eef5f9; color:var(--navy);">Hewan</span>
+          </div>
+          <div style="background:var(--amber-soft); border:1px solid #fcd34d; border-radius:12px; padding:12px 14px; font-size:12.5px; color:var(--amber-text); line-height:1.5; margin-top:4px;">
+            <strong>Catatan Evaluasi:</strong> Kelas <em>Lubang jalan</em> &amp; <em>Tangga</em> dapat ditingkatkan lagi dengan menggabungkan lebih banyak dataset jalan lokal Indonesia.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">NaviSight • Model AI &amp; Evaluasi</div>
+    <div class="slide-num">05 / 08</div>
+  </section>
+
+  <!-- SLIDE 6: VOICE ASSISTANT & NAVIGASI -->
+  <section class="slide dark">
+    <div class="pad">
+      <div class="kicker"><span class="bar"></span> Interaksi Cerdas</div>
+      <h2 class="title">Voice Assistant &amp; Navigasi Jalan Kaki</h2>
+      <p class="lead" style="margin-bottom:26px;">Dirancang agar pengguna cukup berbicara dalam Bahasa Indonesia untuk mengoperasikan aplikasi.</p>
+      <div style="display:grid; grid-template-columns:0.9fr 1.1fr; gap:28px; flex:1; align-items:center;">
+        <div style="border-radius:26px; overflow:hidden; border:2px solid rgba(34,211,238,0.32); height:450px; box-shadow:0 20px 50px rgba(0,0,0,0.4);">
+          <img src="assets/voice.jpg" alt="Ilustrasi Voice Assistant NaviSight" style="width:100%; height:100%; object-fit:cover; display:block;" />
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="dark-card">
+            <h3 style="font-size:17px; color:var(--cyan); margin-bottom:12px;">Perintah Suara yang Didukung (Faster-Whisper)</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13.5px;">
+              <div style="background:rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px;">“Mulai deteksi”<br/><span style="font-size:11.5px; color:#94a3b8;">Aktifkan kamera &amp; YOLO</span></div>
+              <div style="background:rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px;">“Berhenti deteksi”<br/><span style="font-size:11.5px; color:#94a3b8;">Jeda deteksi objek</span></div>
+              <div style="background:rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px;">“Cari [nama tempat]”<br/><span style="font-size:11.5px; color:#94a3b8;">Cari tujuan terdekat</span></div>
+              <div style="background:rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px;">“Status / Posisi saya”<br/><span style="font-size:11.5px; color:#94a3b8;">Cek server &amp; akurasi GPS</span></div>
+            </div>
+          </div>
+          <div class="dark-card" style="border-left:4px solid var(--amber);">
+            <h3 style="font-size:17px; color:var(--amber); margin-bottom:10px;">Navigasi Rute Cerdas (Dalam Aplikasi)</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:8px; font-size:13.5px; color:#cbd5e1; line-height:1.5;">
+              <li>• <strong>Pencarian Lokal Akurat:</strong> Gabungan Photon + Nominatim (prioritas radius terdekat dari GPS).</li>
+              <li>• <strong>Rute Anti-Gagal:</strong> OpenRouteService utama dengan cadangan otomatis <strong>OSRM</strong>.</li>
+              <li>• <strong>Banner Belokan &amp; Suara:</strong> Menampilkan instruksi belokan berikutnya + sisa jarak secara <em>real-time</em>.</li>
+              <li>• <strong>Rerouting Otomatis:</strong> Menghitung ulang rute jika pengguna keluar dari jalur.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">NaviSight • Voice Assistant &amp; Navigasi</div>
+    <div class="slide-num">06 / 08</div>
+  </section>
+
+  <!-- SLIDE 7: SOS & PENGUJIAN BLACK-BOX -->
+  <section class="slide light">
+    <div class="pad">
+      <div class="kicker"><span class="bar"></span> Keamanan &amp; Pengujian</div>
+      <h2 class="title">Fitur SOS &amp; Hasil Pengujian Black-Box</h2>
+      <p class="lead" style="margin-bottom:24px;">Verifikasi fungsional menyeluruh terhadap 19 skenario utama untuk memastikan keandalan aplikasi.</p>
+      <div style="display:grid; grid-template-columns:1.25fr 0.75fr; gap:24px; flex:1;">
+        <div class="card" style="padding:20px 22px;">
+          <h3 style="font-size:16px; margin-bottom:14px;">Ringkasan 19 Skenario Pengujian Black-Box</h3>
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="background:#eef5f9; color:var(--navy); text-align:left;">
+                <th style="padding:10px 12px; border-radius:8px 0 0 8px;">Modul Uji</th>
+                <th style="padding:10px 12px; text-align:center;">Skenario</th>
+                <th style="padding:10px 12px; border-radius:0 8px 8px 0; text-align:center;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #eef2f6;"><td style="padding:10px 12px;">Akses Web &amp; Status Server (<code>/health</code>)</td><td style="text-align:center;">2</td><td style="text-align:center;"><span class="pill" style="background:#dcfce7; color:#15803d; padding:4px 10px;">Valid</span></td></tr>
+              <tr style="border-bottom:1px solid #eef2f6;"><td style="padding:10px 12px;">Kamera, YOLO11 WebSocket &amp; Suara ID</td><td style="text-align:center;">3</td><td style="text-align:center;"><span class="pill" style="background:#dcfce7; color:#15803d; padding:4px 10px;">Valid</span></td></tr>
+              <tr style="border-bottom:1px solid #eef2f6;"><td style="padding:10px 12px;">Voice Assistant (Faster-Whisper &amp; Fallback)</td><td style="text-align:center;">5</td><td style="text-align:center;"><span class="pill" style="background:#dcfce7; color:#15803d; padding:4px 10px;">Valid</span></td></tr>
+              <tr style="border-bottom:1px solid #eef2f6;"><td style="padding:10px 12px;">GPS, Pencarian Tujuan &amp; Validasi Input</td><td style="text-align:center;">3</td><td style="text-align:center;"><span class="pill" style="background:#dcfce7; color:#15803d; padding:4px 10px;">Valid</span></td></tr>
+              <tr style="border-bottom:1px solid #eef2f6;"><td style="padding:10px 12px;">Rute Jalan Kaki, Banner &amp; Validasi Jarak</td><td style="text-align:center;">3</td><td style="text-align:center;"><span class="pill" style="background:#dcfce7; color:#15803d; padding:4px 10px;">Valid</span></td></tr>
+              <tr style="border-bottom:1px solid #eef2f6;"><td style="padding:10px 12px;">Tombol SOS, Google Maps &amp; Navigasi UI</td><td style="text-align:center;">3</td><td style="text-align:center;"><span class="pill" style="background:#dcfce7; color:#15803d; padding:4px 10px;">Valid</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:16px; display:flex; align-items:center; justify-content:space-between; background:var(--navy); color:#fff; padding:14px 18px; border-radius:14px;">
+            <span style="font-size:13.5px;">Total Tingkat Keberhasilan Fungsional</span>
+            <span style="font-family:'Plus Jakarta Sans'; font-size:24px; font-weight:800; color:var(--cyan);">19 / 19 (100%)</span>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card" style="background:var(--red-soft); border-color:#fecaca;">
+            <div class="ico-box" style="background:#fee2e2; color:var(--red);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <h3 style="font-size:18px; color:#991b1b; margin-bottom:8px;">Mekanisme Darurat SOS</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:7px; font-size:13.5px; color:#7f1d1d;">
+              <li>• Bunyi <strong>alarm sirine</strong> 6 beep nada tinggi</li>
+              <li>• Pola <strong>getar perangkat</strong> SOS</li>
+              <li>• Peringatan suara TTS otomatis</li>
+              <li>• Membagikan link <strong>Google Maps GPS</strong></li>
+            </ul>
+          </div>
+          <div class="card" style="background:var(--amber-soft); border-color:#fcd34d; flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <h3 style="font-size:15px; color:var(--amber-text); margin-bottom:6px;">Etika &amp; Keselamatan</h3>
+            <p style="font-size:13px; color:#78350f; line-height:1.55;">
+              NaviSight berfungsi sebagai <strong>alat bantu informasi tambahan</strong> — bukan pengganti tongkat putih maupun pendamping.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">NaviSight • Keamanan &amp; Pengujian Black-Box</div>
+    <div class="slide-num">07 / 08</div>
+  </section>
+
+  <!-- SLIDE 8: KESIMPULAN & PENUTUP -->
+  <section class="slide dark">
+    <div style="position:absolute; bottom:-120px; left:-100px; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle, rgba(251,191,36,0.14), transparent 70%);"></div>
+    <div class="pad" style="justify-content:space-between;">
+      <div>
+        <div class="kicker"><span class="bar"></span> Kesimpulan</div>
+        <h2 class="title" style="margin-bottom:20px;">Ringkasan &amp; Pengembangan Selanjutnya</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+          <div class="dark-card">
+            <h3 style="font-size:18px; color:var(--cyan); margin-bottom:12px;">Capaian Proyek</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; font-size:14.5px; color:#e2e8f0; line-height:1.5;">
+              <li>• Berhasil membangun asisten navigasi berbasis web yang langsung dapat diakses dari browser HP.</li>
+              <li>• Model kustom <strong>YOLO11s</strong> mampu mendeteksi 16 kelas rintangan jalan dengan <strong>mAP@50 76.0%</strong>.</li>
+              <li>• Integrasi perintah suara Bahasa Indonesia (<strong>Faster-Whisper</strong>), navigasi rute, &amp; alarm SOS berjalan baik.</li>
+            </ul>
+          </div>
+          <div class="dark-card">
+            <h3 style="font-size:18px; color:var(--amber); margin-bottom:12px;">Rencana Pengembangan</h3>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:10px; font-size:14.5px; color:#e2e8f0; line-height:1.5;">
+              <li>• Penggabungan dataset lokal Indonesia untuk meningkatkan akurasi <em>lubang jalan</em> &amp; <em>tangga</em>.</li>
+              <li>• Optimalisasi model (<strong>ONNX / TensorRT</strong>) agar kecepatan deteksi (FPS) lebih tinggi.</li>
+              <li>• Pengembangan integrasi kontak darurat otomatis &amp; mode offline ringan.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.06); border:1px solid var(--navy-border); border-radius:24px; padding:26px 34px;">
+        <div style="display:flex; align-items:center; gap:18px;">
+          <div class="brand-logo" style="width:68px; height:68px;"><img src="assets/logo.png" alt="Logo NaviSight" /></div>
+          <div>
+            <div style="font-family:'Plus Jakarta Sans'; font-size:32px; font-weight:800;">Terima Kasih!</div>
+            <div style="font-size:14px; color:#bae6fd; margin-top:4px;">NaviSight — Asisten Navigasi &amp; Deteksi Rintangan Real-Time</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="pill" style="background:rgba(34,211,238,0.16); color:var(--cyan); margin-bottom:6px;">Siap Demo &amp; Tanya Jawab</div>
+          <div style="font-size:12.5px; color:#94a3b8;">github.com/jefrysaaltaqiyyuddin-alt/NaviSight</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">NaviSight • Kesimpulan &amp; Penutup</div>
+    <div class="slide-num">08 / 08</div>
+  </section>
+
+</body>
+</html>
